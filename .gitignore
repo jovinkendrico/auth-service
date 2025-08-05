@@ -54,6 +54,10 @@ build/
 dist/
 bin/
 
+# Application binaries
+auth-service
+main
+
 # Docker
 .dockerignore
 
