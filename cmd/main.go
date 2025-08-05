@@ -11,6 +11,7 @@ import (
 	"auth-service/internal/services"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func main() {
@@ -35,6 +36,7 @@ func main() {
 	r.Use(middleware.Logger())
 	r.Use(middleware.Recovery())
 	r.Use(middleware.CORS())
+	r.Use(middleware.PrometheusMetrics())
 
 	// Auth service routes
 	auth := r.Group("/auth")
@@ -53,15 +55,8 @@ func main() {
 		})
 	})
 
-	// Metrics endpoint
-	r.GET("/metrics", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"service": "auth-service",
-			"metrics": gin.H{
-				"uptime": "running",
-			},
-		})
-	})
+	// Metrics endpoint for Prometheus
+	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	log.Printf("Auth Service starting on %s:%s", cfg.Server.Host, cfg.Server.Port)
 	r.Run(cfg.Server.Host + ":" + cfg.Server.Port)
