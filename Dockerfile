@@ -4,8 +4,8 @@ FROM golang:1.23-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-# Install git and ca-certificates
-RUN apk add --no-cache git ca-certificates
+# Install git, ca-certificates, and build tools for CGO
+RUN apk add --no-cache git ca-certificates build-base
 
 # Copy go mod files
 COPY go.mod go.sum ./
